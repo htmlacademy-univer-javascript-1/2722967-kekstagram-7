@@ -1,4 +1,4 @@
 import { photos } from './data-generator.js';
+import { renderPictures } from './render-pictures.js';
 
-// eslint-disable-next-line no-console
-console.log(photos);
+renderPictures(photos);
