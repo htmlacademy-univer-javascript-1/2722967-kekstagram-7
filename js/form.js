@@ -1,3 +1,6 @@
+import { resetScale } from './scale.js';
+import { resetEffects } from './effects.js';
+
 const form = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('.img-upload__input');
 const overlay = document.querySelector('.img-upload__overlay');
@@ -44,6 +47,8 @@ function closeUploadModal() {
   form.reset();
   uploadInput.value = '';
   pristine.reset();
+  resetScale();
+  resetEffects();
 }
 
 function onDocumentKeydown(evt) {
