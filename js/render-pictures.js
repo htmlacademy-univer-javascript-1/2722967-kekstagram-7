@@ -1,3 +1,5 @@
+import { openBigPicture } from './big-picture.js';
+
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
@@ -15,6 +17,11 @@ const renderPictures = (photos) => {
     img.alt = photo.description;
     likes.textContent = photo.likes;
     comments.textContent = photo.comments.length;
+
+    pictureElement.addEventListener('click', (evt) => {
+      evt.preventDefault();
+      openBigPicture(photo);
+    });
 
     fragment.appendChild(pictureElement);
   });
