@@ -5,12 +5,21 @@ const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('#upload-file');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadCancel = document.querySelector('#upload-cancel');
+const uploadSubmit = uploadForm.querySelector('.img-upload__submit');
+
+const previewImage = document.querySelector('.img-upload__preview img');
+const effectPreviews = document.querySelectorAll('.effects__preview');
+const scaleValue = uploadForm.querySelector('.scale__control--value');
+const effectNone = uploadForm.querySelector('#effect-none');
 
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
+
+const FILE_TYPES = ['gif', 'jpg', 'jpeg', 'png', 'webp'];
+const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -37,10 +46,22 @@ pristine.addValidator(hashtagsInput, validateHashtagsFormat, 'Некоррект
 pristine.addValidator(hashtagsInput, validateHashtagsUnique, 'Хэштеги не должны повторяться');
 pristine.addValidator(descriptionInput, validateComment, 'Комментарий не более 140 символов');
 
-// Сброс формы в исходное состояние
+// Сброс формы, предпросмотра и состояния масштаба/эффектов
 const resetUploadForm = () => {
   uploadForm.reset();
   pristine.reset();
+
+  previewImage.src = DEFAULT_PREVIEW_SRC;
+  previewImage.style.transform = 'scale(1)';
+  previewImage.style.filter = 'none';
+
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
+
+  scaleValue.value = '100%';
+  effectNone.checked = true;
+  effectNone.dispatchEvent(new Event('change', { bubbles: true }));
 };
 
 const closeUploadForm = () => {
@@ -118,7 +139,30 @@ const onDocumentKeydown = (evt) => {
 
 document.addEventListener('keydown', onDocumentKeydown);
 
+// При выборе файла подставляем его в предпросмотр и превью эффектов
 uploadInput.addEventListener('change', () => {
+  const file = uploadInput.files[0];
+  if (!file) {
+    return;
+  }
+
+  const fileName = file.name.toLowerCase();
+  const isImage = FILE_TYPES.some((type) => fileName.endsWith(type));
+
+  if (isImage) {
+    const reader = new FileReader();
+
+    reader.addEventListener('load', () => {
+      previewImage.src = reader.result;
+
+      effectPreviews.forEach((preview) => {
+        preview.style.backgroundImage = `url(${reader.result})`;
+      });
+    });
+
+    reader.readAsDataURL(file);
+  }
+
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 });
@@ -138,6 +182,8 @@ uploadForm.addEventListener('submit', (evt) => {
     return;
   }
 
+  uploadSubmit.disabled = true;
+
   sendData(new FormData(uploadForm))
     .then(() => {
       closeUploadForm();
@@ -145,5 +191,8 @@ uploadForm.addEventListener('submit', (evt) => {
     })
     .catch(() => {
       showError();
+    })
+    .finally(() => {
+      uploadSubmit.disabled = false;
     });
 });
