@@ -19,3 +19,13 @@ export const showAlert = (message, timeout = 5000) => {
   document.body.append(alert);
   setTimeout(() => alert.remove(), timeout);
 };
+
+// Устранение дребезга: вызывает функцию не чаще, чем раз в timeoutDelay мс
+export const debounce = (callback, timeoutDelay = 500) => {
+  let timeoutId;
+
+  return (...args) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback(...args), timeoutDelay);
+  };
+};
