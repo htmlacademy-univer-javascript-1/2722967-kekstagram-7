@@ -25,14 +25,17 @@ noUiSlider.create(sliderElement, {
 effectLevelContainer.classList.add('hidden');
 
 sliderElement.noUiSlider.on('update', (values) => {
-  const value = values[0];
-  effectLevelValue.value = value;
-  if (currentEffect !== 'none') {
-    const effect = EFFECTS[currentEffect];
-    uploadPreviewImg.style.filter = `${effect.filter}(${value}${effect.unit})`;
-  } else {
+  const value = parseFloat(values[0]);
+
+  if (currentEffect === 'none') {
+    effectLevelValue.value = '';
     uploadPreviewImg.style.filter = 'none';
+    return;
   }
+
+  const effect = EFFECTS[currentEffect];
+  effectLevelValue.value = value;
+  uploadPreviewImg.style.filter = `${effect.filter}(${value}${effect.unit})`;
 });
 
 const onEffectChange = (evt) => {
@@ -55,8 +58,8 @@ const onEffectChange = (evt) => {
       start: effect.max,
       step: effect.step
     });
-    effectLevelValue.value = effect.max;
     uploadPreviewImg.style.filter = `${effect.filter}(${effect.max}${effect.unit})`;
+    effectLevelValue.value = effect.max;
   }
 };
 

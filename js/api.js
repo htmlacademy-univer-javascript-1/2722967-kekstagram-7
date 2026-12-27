@@ -1,7 +1,7 @@
-const SERVER_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const SERVER_URL = 'https://32.javascript.htmlacademy.pro/kekstagram/';
 
 const getData = () =>
-  fetch(`${SERVER_URL}/data`)
+  fetch(`${SERVER_URL}data`)
     .then((response) => {
       if (!response.ok) {
         throw new Error(`Ошибка загрузки данных: ${response.status}`);

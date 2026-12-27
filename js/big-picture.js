@@ -4,6 +4,8 @@ const likesCount = bigPicture.querySelector('.likes-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const socialCaption = bigPicture.querySelector('.social__caption');
 const socialCommentCount = bigPicture.querySelector('.social__comment-count');
+const shownCommentsCountElement = bigPicture.querySelector('.social__comment-shown-count');
+const totalCommentsCountElement = bigPicture.querySelector('.social__comment-total-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const bigPictureCancel = bigPicture.querySelector('.big-picture__cancel');
 
@@ -49,10 +51,14 @@ const renderComments = () => {
 
   shownCommentsCount += nextComments.length;
 
-  // Обновляем счетчик показанных комментариев
-  socialCommentCount.innerHTML = `${shownCommentsCount} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+  if (shownCommentsCountElement) {
+    shownCommentsCountElement.textContent = shownCommentsCount;
+  }
 
-  // Прячем кнопку, если все комментарии показаны
+  if (totalCommentsCountElement) {
+    totalCommentsCountElement.textContent = currentComments.length;
+  }
+
   if (shownCommentsCount >= currentComments.length) {
     commentsLoader.classList.add('hidden');
   } else {
@@ -70,11 +76,9 @@ const openBigPicture = (photo) => {
   currentComments = photo.comments;
   shownCommentsCount = 0;
 
-  // Показываем блоки счетчика и кнопки
   socialCommentCount.classList.remove('hidden');
   commentsLoader.classList.remove('hidden');
 
-  // Отрисовываем первую порцию комментариев
   renderComments();
 
   bigPicture.classList.remove('hidden');

@@ -6,6 +6,7 @@ export const isEscapeKey = (evt) => evt.key === 'Escape';
 
 export const showAlert = (message, timeout = 5000) => {
   const alert = document.createElement('div');
+  alert.classList.add('data-error');
   alert.style.position = 'absolute';
   alert.style.zIndex = '100';
   alert.style.left = '0';

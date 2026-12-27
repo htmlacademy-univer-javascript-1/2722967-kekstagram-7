@@ -27,15 +27,16 @@ const updatePhotos = (filterId) => {
   renderPhotos(getFilteredPhotos(currentPhotos));
 };
 
-// Debounce: перерисовка не чаще раза в 500 мс
 const debouncedUpdatePhotos = debounce(updatePhotos, 500);
 
 const onFilterClick = (evt) => {
   const clickedButton = evt.target.closest('.img-filters__button');
 
-  if (!clickedButton || clickedButton.classList.contains('img-filters__button--active')) {
+  if (!clickedButton) {
     return;
   }
+
+  evt.preventDefault();
 
   filterButtons.forEach((button) => button.classList.remove('img-filters__button--active'));
   clickedButton.classList.add('img-filters__button--active');

@@ -46,11 +46,21 @@ pristine.addValidator(hashtagsInput, validateHashtagsFormat, 'Некоррект
 pristine.addValidator(hashtagsInput, validateHashtagsUnique, 'Хэштеги не должны повторяться');
 pristine.addValidator(descriptionInput, validateComment, 'Комментарий не более 140 символов');
 
+let previewUrl = null;
+
+const revokePreviewUrl = () => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+};
+
 // Сброс формы, предпросмотра и состояния масштаба/эффектов
 const resetUploadForm = () => {
   uploadForm.reset();
   pristine.reset();
 
+  revokePreviewUrl();
   previewImage.src = DEFAULT_PREVIEW_SRC;
   previewImage.style.transform = 'scale(1)';
   previewImage.style.filter = 'none';
@@ -111,7 +121,7 @@ const showError = () => {
   });
 };
 
-// Escape: закрывает модалки, а если их нет — саму форму
+// Escape: закрывает модалки, а если их нет саму форму
 const onDocumentKeydown = (evt) => {
   if (!isEscapeKey(evt)) {
     return;
@@ -150,24 +160,20 @@ uploadInput.addEventListener('change', () => {
   const isImage = FILE_TYPES.some((type) => fileName.endsWith(type));
 
   if (isImage) {
-    const reader = new FileReader();
+    revokePreviewUrl();
+    previewUrl = URL.createObjectURL(file);
+    previewImage.src = previewUrl;
 
-    reader.addEventListener('load', () => {
-      previewImage.src = reader.result;
-
-      effectPreviews.forEach((preview) => {
-        preview.style.backgroundImage = `url(${reader.result})`;
-      });
+    effectPreviews.forEach((preview) => {
+      preview.style.backgroundImage = `url(${previewUrl})`;
     });
-
-    reader.readAsDataURL(file);
   }
 
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 });
 
-// Кнопка «Закрыть» имеет type="reset" — сброс формы произойдёт сам
+// Кнопка «Закрыть» имеет type="reset" сброс формы произойдёт сам
 uploadCancel.addEventListener('click', closeUploadForm);
 
 // Синхронизируем состояние Pristine при любом reset формы
