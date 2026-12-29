@@ -1,5 +1,7 @@
+import { isEscapeKey } from './util.js';
+
 const bigPicture = document.querySelector('.big-picture');
-const bigPictureImg = bigPicture.querySelector('.big-picture__img img');
+const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
 const likesCount = bigPicture.querySelector('.likes-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const socialCaption = bigPicture.querySelector('.social__caption');
@@ -10,8 +12,16 @@ const commentsLoader = bigPicture.querySelector('.comments-loader');
 const bigPictureCancel = bigPicture.querySelector('.big-picture__cancel');
 
 const COMMENTS_PER_PAGE = 5;
+
 let currentComments = [];
 let shownCommentsCount = 0;
+
+function onDocumentKeydown(evt) {
+  if (isEscapeKey(evt)) {
+    evt.preventDefault();
+    closeBigPicture();
+  }
+}
 
 function closeBigPicture() {
   bigPicture.classList.add('hidden');
@@ -19,45 +29,43 @@ function closeBigPicture() {
   document.removeEventListener('keydown', onDocumentKeydown);
 }
 
-function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeBigPicture();
-  }
-}
+const createCommentElement = (comment) => {
+  const commentElement = document.createElement('li');
+  const avatar = document.createElement('img');
+  const commentText = document.createElement('p');
+
+  commentElement.classList.add('social__comment');
+
+  avatar.classList.add('social__picture');
+  avatar.src = comment.avatar;
+  avatar.alt = comment.name;
+  avatar.width = 35;
+  avatar.height = 35;
+
+  commentText.classList.add('social__text');
+  commentText.textContent = comment.message;
+
+  commentElement.append(avatar, commentText);
+
+  return commentElement;
+};
 
 const renderComments = () => {
-  const nextComments = currentComments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_PER_PAGE);
+  const nextComments = currentComments.slice(
+    shownCommentsCount,
+    shownCommentsCount + COMMENTS_PER_PAGE
+  );
+  const fragment = document.createDocumentFragment();
 
   nextComments.forEach((comment) => {
-    const commentElement = document.createElement('li');
-    commentElement.classList.add('social__comment');
-
-    const avatar = document.createElement('img');
-    avatar.classList.add('social__picture');
-    avatar.src = comment.avatar;
-    avatar.alt = comment.name;
-    avatar.width = 35;
-    avatar.height = 35;
-
-    const text = document.createElement('p');
-    text.classList.add('social__text');
-    text.textContent = comment.message;
-
-    commentElement.appendChild(avatar);
-    commentElement.appendChild(text);
-    socialComments.appendChild(commentElement);
+    fragment.append(createCommentElement(comment));
   });
 
+  socialComments.append(fragment);
   shownCommentsCount += nextComments.length;
 
-  if (shownCommentsCountElement) {
-    shownCommentsCountElement.textContent = shownCommentsCount;
-  }
-
-  if (totalCommentsCountElement) {
-    totalCommentsCountElement.textContent = currentComments.length;
-  }
+  shownCommentsCountElement.textContent = shownCommentsCount;
+  totalCommentsCountElement.textContent = currentComments.length;
 
   if (shownCommentsCount >= currentComments.length) {
     commentsLoader.classList.add('hidden');
@@ -67,8 +75,8 @@ const renderComments = () => {
 };
 
 const openBigPicture = (photo) => {
-  bigPictureImg.src = photo.url;
-  bigPictureImg.alt = photo.description;
+  bigPictureImage.src = photo.url;
+  bigPictureImage.alt = photo.description;
   likesCount.textContent = photo.likes;
   socialCaption.textContent = photo.description;
 
@@ -77,8 +85,6 @@ const openBigPicture = (photo) => {
   shownCommentsCount = 0;
 
   socialCommentCount.classList.remove('hidden');
-  commentsLoader.classList.remove('hidden');
-
   renderComments();
 
   bigPicture.classList.remove('hidden');

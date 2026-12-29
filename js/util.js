@@ -1,28 +1,27 @@
-export const getRandomInteger = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const isEscapeKey = (evt) => evt.key === 'Escape';
 
-export const getRandomArrayElement = (elements) => elements[getRandomInteger(0, elements.length - 1)];
+const showAlert = (message) => {
+  const alertElement = document.createElement('div');
+  alertElement.classList.add('data-error');
+  alertElement.textContent = message;
+  alertElement.style.position = 'fixed';
+  alertElement.style.zIndex = '1000';
+  alertElement.style.top = '0';
+  alertElement.style.left = '0';
+  alertElement.style.width = '100%';
+  alertElement.style.padding = '15px';
+  alertElement.style.color = '#ffffff';
+  alertElement.style.textAlign = 'center';
+  alertElement.style.backgroundColor = '#d22856';
 
-export const isEscapeKey = (evt) => evt.key === 'Escape';
+  document.body.append(alertElement);
 
-export const showAlert = (message, timeout = 5000) => {
-  const alert = document.createElement('div');
-  alert.classList.add('data-error');
-  alert.style.position = 'absolute';
-  alert.style.zIndex = '100';
-  alert.style.left = '0';
-  alert.style.top = '0';
-  alert.style.right = '0';
-  alert.style.padding = '10px 3px';
-  alert.style.fontSize = '30px';
-  alert.style.textAlign = 'center';
-  alert.style.backgroundColor = 'red';
-  alert.textContent = message;
-  document.body.append(alert);
-  setTimeout(() => alert.remove(), timeout);
+  setTimeout(() => {
+    alertElement.remove();
+  }, 5000);
 };
 
-// Устранение дребезга: вызывает функцию не чаще, чем раз в timeoutDelay мс
-export const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay = 500) => {
   let timeoutId;
 
   return (...args) => {
@@ -30,3 +29,5 @@ export const debounce = (callback, timeoutDelay = 500) => {
     timeoutId = setTimeout(() => callback(...args), timeoutDelay);
   };
 };
+
+export { isEscapeKey, showAlert, debounce };

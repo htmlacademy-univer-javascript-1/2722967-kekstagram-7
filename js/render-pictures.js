@@ -3,34 +3,40 @@ import { openBigPicture } from './big-picture.js';
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
-// Удаляем старые миниатюры при перерисовке (после переключения фильтра)
 const removePhotos = () => {
-  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => {
+    picture.remove();
+  });
 };
 
 const createPictureElement = (photo) => {
-  const element = pictureTemplate.cloneNode(true);
-  const img = element.querySelector('.picture__img');
-  img.src = photo.url;
-  img.alt = photo.description;
-  element.querySelector('.picture__likes').textContent = photo.likes;
-  element.querySelector('.picture__comments').textContent = photo.comments.length;
+  const pictureElement = pictureTemplate.cloneNode(true);
+  const pictureImage = pictureElement.querySelector('.picture__img');
 
-  // Открываем полноэкранный просмотр и отменяем переход по ссылке #
-  element.addEventListener('click', (evt) => {
+  pictureElement.dataset.id = photo.id;
+  pictureImage.src = photo.url;
+  pictureImage.alt = photo.description;
+  pictureElement.querySelector('.picture__likes').textContent = photo.likes;
+  pictureElement.querySelector('.picture__comments').textContent = photo.comments.length;
+
+  pictureElement.addEventListener('click', (evt) => {
     evt.preventDefault();
     openBigPicture(photo);
   });
 
-  return element;
+  return pictureElement;
 };
 
 const renderPhotos = (photos) => {
   removePhotos();
 
   const fragment = document.createDocumentFragment();
-  photos.forEach((photo) => fragment.appendChild(createPictureElement(photo)));
-  picturesContainer.appendChild(fragment);
+
+  photos.forEach((photo) => {
+    fragment.append(createPictureElement(photo));
+  });
+
+  picturesContainer.append(fragment);
 };
 
 export { renderPhotos };

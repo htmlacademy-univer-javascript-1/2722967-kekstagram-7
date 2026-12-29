@@ -4,8 +4,9 @@ const getData = () =>
   fetch(`${SERVER_URL}data`)
     .then((response) => {
       if (!response.ok) {
-        throw new Error(`Ошибка загрузки данных: ${response.status}`);
+        throw new Error('Не удалось загрузить фотографии');
       }
+
       return response.json();
     });
 
@@ -15,9 +16,10 @@ const sendData = (body) =>
     body,
   }).then((response) => {
     if (!response.ok) {
-      throw new Error(`Ошибка отправки данных: ${response.status}`);
+      throw new Error('Не удалось отправить фотографию');
     }
-    return response.json();
+
+    return response;
   });
 
 export { getData, sendData };
